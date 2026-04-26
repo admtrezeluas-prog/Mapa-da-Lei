@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mapa da Lei | Casa das Treze Luas</title>
+<meta name="description" content="Diagnóstico de Soberania nos 4 Planos. Descubra por que você não reina.">
+<style>
+:root{--bg:#0A0A0A;--gold:#C9A961;--text:#EAEAEA;--red:#8B0000;--green:#1a3a1a;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Georgia',serif;}
+body{background:var(--bg);color:var(--text);padding:20px;line-height:1.6;}
+.container{max-width:650px;margin:0 auto;}
+h1{color:var(--gold);text-align:center;font-size:2.8rem;margin:20px 0;letter-spacing:3px;font-weight:300;}
+h2{color:var(--gold);font-size:1.4rem;margin:15px 0;font-weight:400;}
+h3{color:var(--gold);font-size:1.1rem;margin:10px 0;}
+.card{background:#111;border:1px solid #222;padding:30px;border-radius:8px;margin:20px 0;box-shadow:0 4px 20px rgba(0,0,0,.5);}
+input,button{width:100%;padding:16px;margin:10px 0;border-radius:4px;border:1px solid #333;background:#000;color:var(--text);font-size:1rem;transition:.3s;}
+input:focus{border-color:var(--gold);outline:none;}
+button{background:var(--gold);color:#000;font-weight:bold;cursor:pointer;border:none;letter-spacing:1px;}
+button:hover{opacity:.85;transform:translateY(-1px);}
+button:disabled{opacity:.3;cursor:not-allowed;}
+.opt{border:1px solid #333;padding:15px;margin:12px 0;border-radius:4px;cursor:pointer;transition:.2s;}
+.opt:hover{border-color:var(--gold);background:#1a1a1a;}
+.opt.selected{border-color:var(--gold);background:#1a1a1a;box-shadow:0 0 10px rgba(201,169,97,.3);}
+.progress{height:3px;background:#222;margin:25px 0;border-radius:3px;overflow:hidden;}
+.progress-bar{height:3px;background:linear-gradient(90deg,var(--gold),#E8D9A0);width:0%;transition:width.4s ease;}
+.hidden{display:none;}
+.veredicto{border-left:3px solid var(--red);padding-left:20px;margin:20px 0;}
+.veredicto h2{color:var(--red);font-size:2rem;margin-bottom:10px;}
+.small{font-size:.8rem;opacity:.6;text-align:center;margin-top:15px;line-height:1.4;}
+.badge{display:inline-block;background:var(--red);color:#fff;padding:4px 12px;border-radius:20px;font-size:.75rem;margin:5px 0;}
+.fade-in{animation:fadeIn.5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.two-btns{display:grid;grid-template-columns:1fr;gap:10px;}
+@media(min-width:500px){.two-btns{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>MAPA DA LEI</h1>
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+<form id="quiz">
+<div class="card fade-in" id="step1">
+<h2>A SENTENÇA QUE REVELA POR QUE VOCÊ NÃO REINA</h2>
+<p>Diagnóstico de Soberania nos 4 Planos. 4 minutos. Dossiê gratuito para quem tem coragem de assumir a soberania.</p>
+<p class="small">Aplicado em líderes que faturam 7 e 8 dígitos e não entendem por que a vida virou ruína.</p>
+<input type="text" id="nome" placeholder="Nome completo" required>
+<input type="tel" id="whatsapp" placeholder="WhatsApp com DDD" required>
+<input type="email" id="email" placeholder="Seu melhor e-mail" required>
+<input type="number" id="idade" placeholder="Idade" required>
+<input type="text" id="cidade" placeholder="Cidade/Estado" required>
+<button type="button" onclick="startQuiz()">RECEBER MEU MAPA DA LEI</button>
+<p class="small">Ao continuar, você autoriza o contato da Guarda da Casa. Seus dados são lei. Não negociamos com mercado.</p>
+</div>
+</form>
+<div id="quiz-container"></div>
+<div class="card hidden fade-in" id="resultado">
+<div id="veredicto-texto"></div>
+<div id="botoes-checkout"></div>
+<p class="small">Seu Dossiê Ouro em áudio chega no WhatsApp em 2 minutos após clicar.</p>
+</div>
+</div>
+<script>
+const LINK_RITO = "https://pay.infinitepay.io/casadastrezeluas/Ri0x-Nxw5kh3MD-134,00";
+const LINK_COMBO = "https://pay.infinitepay.io/casadastrezeluas/Ri0x-7jKjpPaLIF-197,00";
+const WEBHOOK_MAKE = "URL_WEBHOOK_MAKE_AQUI";
+const perguntas = {
+territorio:[
+{q:"Quando deita, qual pensamento te rouba o sono?",a:["Por que ainda estou presa a quem me destrói?","Por que tenho potencial e continuo no mesmo lugar?","Por que meu corpo grita e eu não ouço?","Por que o dinheiro entra e some?"],v:["relacoes","vocacao","corpo","negocios"]},
+{q:"Se perdesse tudo hoje, o que doeria mais reconstruir?",a:["Minha paz. Meus vínculos.","Meu tempo. Minha identidade.","Minha saúde. Sem ela não governo nada.","Meu nome. Minha autoridade no mercado."],v:["relacoes","vocacao","corpo","negocios"]},
+{q:"Vazou R$50 mil da conta. Sua primeira ligação é pra:",a:["Parceiro/família. Preciso de colo.","Ninguém. Resolvo sozinha.","Médico/terapeuta. Vou somatizar.","Contador/advogado. É dano patrimonial."],v:["relacoes","vocacao","corpo","negocios"]}
+],
+relacoes:[
+{q:"Quando ele te desrespeita, sua primeira reação é:",a:["Finjo que não vi pra não brigar","Explico calmamente por que doeu","Devolvo na mesma moeda","Silencio e planejo minha saída"],v:[0,1,2,3]},
+{q:"Se ele some 3 dias sem dar notícia, você:",a:["Mando mensagem perguntando se tá bem","Posto indireta nos stories","Vou atrás dos amigos dele","Tranco a porta e mudo a senha mental"],v:[0,1,2,3]},
+{q:"Sua última conversa difícil terminou com:",a:["Você pedindo desculpa sem ter culpa","Ele prometeu mudar e você acreditou","Gritos e porta batendo","Você foi embora calada"],v:[0,1,2,3]},
+{q:"Quando ele te elogia do nada, você pensa:",a:["Até que enfim reconheceu","O que ele quer em troca?","Por que não é sempre assim?","Tá me manipulando"],v:[0,1,2,3]},
+{q:"Seu maior medo nessa relação é:",a:["Ficar sozinha pra sempre","Descobrir uma traição","Virar minha mãe","Perder quem eu sou"],v:[0,1,2,3]},
+{q:"Se pudesse apagar uma memória dele, seria:",a:["A primeira briga feia","O dia que te humilhou em público","A vez que te fez duvidar de você","O dia que percebeu que não te ama"],v:[0,1,2,3]},
+{q:"Hoje, seu relacionamento é:",a:["Prisão de luxo","Campo minado","UTI em estado grave","Cemitério com flores murchas"],v:[0,1,2,3]},
+{q:"Se fosse sua amiga, te diria:",a:["Sai agora antes que seja tarde","Impõe limite hoje ou perde tudo","Para de negociar o inegociável","Enterra o que já morreu"],v:[3,3,3,3]}
+],
+vocacao:[
+{q:"Quantos projetos você começou e abandonou este ano?",a:["Nenhum, foco total","1 ou 2","3 a 5","Perdi a conta"],v:[0,1,2,3]},
+{q:"Quando te chamam pra liderar algo, você:",a:["Aceito na hora, nasci pra isso","Digo que vou pensar","Invento uma desculpa","Sumo do grupo"],v:[0,1,2,3]},
+{q:"Seu dinheiro hoje vem de:",a:["Um trabalho que me orgulha","Um trampo que pago as contas","Vários bicos sem sentido","Nem sei explicar"],v:[0,1,2,3]},
+{q:"Se te dessem R$100k pra investir SÓ em você, faria:",a:["Abriria meu negócio","Faria a melhor formação","Sumiria 6 meses pra me achar","Travava. Não saberia"],v:[0,1,2,3]},
+{q:"Última vez que sentiu 'é aqui que eu devia estar':",a:["Semana passada","Ano passado","Na infância","Nunca senti"],v:[0,1,2,3]},
+{q:"Seu maior sabotador profissional é:",a:["Não tenho, executo tudo","Procrastinação","Perfeccionismo que paralisa","Medo de brilhar e ser vista"],v:[0,1,2,3]},
+{q:"Se morresse amanhã, seu epitáfio seria:",a:["Viveu seu propósito","Teve potencial","Quase conseguiu","Nem tentou"],v:[0,1,2,3]},
+{q:"O que mais te paralisa hoje:",a:["Nada me paralisa","Falta de dinheiro","Falta de tempo","Falta de coragem"],v:[0,1,2,3]}
+],
+corpo:[
+{q:"Seu corpo fala com você principalmente por:",a:["Sono normal","Insônia leve","Compulsão alimentar","Dor crônica + tudo isso"],v:[0,1,2,3]},
+{q:"Quando come por ansiedade, o que sente depois:",a:["Satisfeita","Um pouco culpada","Nojo de mim","Vazio e raiva"],v:[0,1,2,3]},
+{q:"Última vez que se olhou nua sem se criticar:",a:["Hoje de manhã","Essa semana","Ano passado","Não lembro / nunca"],v:[0,1,2,3]},
+{q:"Seu sono na maioria das noites é:",a:["Durmo 8h e acordo bem","Acordo 1x mas volto","Interrompido várias vezes","Pesadelo ou evito dormir"],v:[0,1,2,3]},
+{q:"Se seu corpo pudesse gritar uma frase seria:",a:["Obrigada por cuidar","Preciso de atenção","Para de me punir","Me liberta dessa prisão"],v:[0,1,2,3]},
+{q:"Você trata seu corpo como:",a:["Templo","Casa que precisa reforma","Máquina que cobro","Inimigo que me sabota"],v:[0,1,2,3]},
+{q:"Prazer físico pra você hoje é:",a:["Presente e natural","Raro mas existe","Culpa na hora","Esqueci o que é"],v:[0,1,2,3]},
+{q:"Se seu corpo morresse hoje, você diria:",a:["Gratidão pela jornada","Desculpa, falhei em partes","Eu te abandonei","Eu te matei aos poucos"],v:[0,1,2,3]}
+],
+negocios:[
+{q:"Quando um funcionário/cliente te desrespeita, você:",a:["Converso e alinho na hora","Engulo pra não criar clima","Dou sermão na frente de todos","Me corro por dentro por dias"],v:[0,1,2,3]},
+{q:"Seu preço hoje é baseado em:",a:["Valor que entrego","O que o mercado paga","O que tenho coragem de cobrar","O que preciso pra não quebrar"],v:[0,1,2,3]},
+{q:"Se sua empresa falisse hoje, o principal motivo seria:",a:["Crise do mercado","Sócio/funcionário","Minha desorganização","Meu autossabotagem"],v:[1,2,2,3]},
+{q:"Última vez que tirou férias 7 dias sem olhar celular:",a:["Esse ano","Ano passado","Antes de empreender","Férias? O que é isso?"],v:[0,1,2,3]},
+{q:"Seu faturamento vaza principalmente por:",a:["Impostos altos","Cliente ruim que não paga","Equipe que não performa","Eu mesmo. Eu saboto"],v:[1,2,2,3]},
+{q:"Se te oferecessem R$1 milhão pela empresa hoje:",a:["Não vendo, vale mais","Peço 2 milhões","Vendo aliviada","Vendo chorando de alívio"],v:[0,1,2,3]},
+{q:"Você é no seu negócio:",a:["CEO estrategista","Gerente apagando incêndio","Empregada de luxo","Refém ou fantasma"],v:[0,1,2,3]},
+{q:"Se morresse hoje, seu império:",a:["Continua e cresce","Vira herança com briga","É vendido barato","Morre comigo"],v:[0,1,2,3]}
+]
+};
+const veredictos = {
+"relacoes-realeza":{t:"REALEZA",d:"Você governa seu território Relações com sabedoria. Há ajustes finos, mas a coroa está na sua cabeça.",l:"Lei da Soberania Afetiva. Rainha não negocia paz.",p:"O que você ainda tolera por medo de perder, que uma rainha jamais aceitaria?"},
+"relacoes-feudo":{t:"FEUDO",d:"Você tem terra, mas vassalos mandam no seu castelo. Ama demais, perdoa demais, perde demais.",l:"Lei do Limite. Amor sem espada vira prisão.",p:"Se ele te trocasse hoje, você imploraria ou agradeceria?"},
+"relacoes-colonia":{t:"COLÔNIA",d:"Seu coração é território ocupado. Você paga imposto emocional pra existir numa relação que te suga.",l:"Lei da Dignidade. Quem se ajoelha por amor, morre sem nome.",p:"Quantos nãos você engoliu este mês pra manter uma paz que não existe?"},
+"relacoes-exilio":{t:"EXÍLIO",d:"Você foi banida do seu próprio trono afetivo. Vive de migalha emocional e chama de amor.",l:"Lei do Corte. Morto não governa. Enterra.",p:"Se sua filha vivesse sua relação, você mandaria ela sair ou ficar?"},
+"vocacao-realeza":{t:"REALEZA",d:"Você está no seu posto. Sua vocação é sua coroa. Só afine a lâmina.",l:"Lei do Propósito. Quem serve ao chamado, não trabalha um dia.",p:"O que você faria de graça pro resto da vida sem reclamar?"},
+"vocacao-feudo":{t:"FEUDO",d:"Você tem o mapa, mas trabalha no reino dos outros. Talento sem coragem é servidão dourada.",l:"Lei da Autoridade. Potencial sem ação é fantasia.",p:"Quantos anos você vai dar pra versão medíocre de você te roubar?"},
+"vocacao-colonia":{t:"COLÔNIA",d:"Você vende sua hora pra construir o sonho alheio. Todo dia sem seu projeto é um dia de auto-traição.",l:"Lei da Criação. Escravo não deixa legado.",p:"Se morresse amanhã, seu obituário teria seu nome ou do seu chefe?"},
+"vocacao-exilio":{t:"EXÍLIO",d:"Você foi expulsa do seu chamado. Procrastina, sabota, se esconde. Seu dom virou fantasma.",l:"Lei da Manifestação. Talento enterrado vira depressão.",p:"O que o mundo perde todo dia que você não manifesta seu dom?"},
+"corpo-realeza":{t:"REALEZA",d:"Seu corpo é seu templo. Você ouve, respeita, governa. Mantém o padrão.",l:"Lei da Escuta. Corpo é oráculo. Ignorar é blasfêmia.",p:"Que mensagem seu corpo te deu hoje que você obedeceu?"},
+"corpo-feudo":{t:"FEUDO",d:"Você cuida do corpo quando sobra tempo. Ele grita, você adia. Sinal de guerra.",l:"Lei do Cuidado. Rainha doente não reina.",p:"Quantos remédios você toma pra calar o que seu corpo tá tentando falar?"},
+"corpo-colonia":{t:"COLÔNIA",d:"Seu corpo é colônia da sua ansiedade. Come lixo, dorme mal, se pune. Você é invasora de si.",l:"Lei da Santidade. Corpo é altar. Profanar adoece.",p:"Você trataria sua filha com a violência que trata seu corpo?"},
+"corpo-exilio":{t:"EXÍLIO",d:"Você declarou guerra ao próprio corpo. Compulsão, insônia, dor. Você se odeia em carne.",l:"Lei da Reconciliação. Guerra civil mata a rainha.",p:"Se seu corpo morresse hoje, seu epitáfio seria 'desculpa' ou 'eu te matei'?"},
+"negocios-realeza":{t:"REALEZA",d:"Você comanda. Dinheiro é consequência, não milagre. Seu nome é ativo.",l:"Lei do Comando. Rei não pede. Decreta.",p:"Qual decisão você tomou esta semana que só um CEO tomaria?"},
+"negocios-feudo":{t:"FEUDO",d:"Você fatura, mas não governa. É gerente de luxo do próprio caos. Falta espada.",l:"Lei da Ordem. Negócio sem rei vira feira.",p:"Seus funcionários te respeitam ou te toleram?"},
+"negocios-colonia":{t:"COLÔNIA",d:"Você trabalha pro seu negócio. Ele te suga, você paga pra existir. Escravidão empresarial.",l:"Lei da Liberdade. Dono que não manda, obedece.",p:"Se tirasse 30 dias, sua empresa quebra ou cresce?"},
+"negocios-exilio":{t:"EXÍLIO",d:"Você foi banida do seu próprio império. Paga pedágio pra existir. Todo dia sem corte, terceiriza seu trono.",l:"Lei do Comando. Rei que pede permissão vira empregado.",p:"Se morresse hoje, seu império vive ou morre com você?"}
+};
+let step=1,score={relacoes:0,vocacao:0,corpo:0,negocios:0},pilar=0,territorio_final="",status_final="",dados={};
+function startQuiz(){
+dados.nome=document.getElementById('nome').value.trim();
+dados.whatsapp=document.getElementById('whatsapp').value.trim();
+dados.email=document.getElementById('email').value.trim();
+dados.idade=document.getElementById('idade').value;
+dados.cidade=document.getElementById('cidade').value.trim();
+if(!dados.nome||!dados.whatsapp||!dados.email){alert("Preencha todos os campos pra receber seu Mapa.");return;}
+document.getElementById('step1').classList.add('hidden');
+step=2;renderPergunta();
+}
+function renderPergunta(){
+let cont=document.getElementById('quiz-container');cont.innerHTML='';
+let pct=((step-1)/11)*100;document.getElementById('bar').style.width=pct+'%';
+let html='<div class="card fade-in">';
+if(step>=2&&step<=4){
+let p=perguntas.territorio[step-2];
+html+=`<h2>${p.q}</h2>`;
+p.a.forEach((txt,i)=>{html+=`<div class="opt" onclick="selectTerritorio('${p.v[i]}',this)">${txt}</div>`});
+}else if(step>=5&&step<=12){
+let lista=perguntas[territorio_final];
+let p=lista[step-5];
+html+=`<h3>Território: ${territorio_final.toUpperCase()}</h3><h2>${p.q}</h2>`;
+p.a.forEach((txt,i)=>{html+=`<div class="opt" onclick="selectPilar(${p.v[i]},this)">${txt}</div>`});
+}
+html+='</div>';cont.innerHTML=html;
+}
+function selectTerritorio(val,el){
+document.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+el.classList.add('selected');
+setTimeout(()=>{
+score[val]++;step++;
+if(step===5){territorio_final=Object.keys(score).reduce((a,b)=>score[a]>score[b]?a:b);}
+renderPergunta();
+},300);
+}
+function selectPilar(val,el){
+document.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+el.classList.add('selected');
+setTimeout(()=>{
+pilar+=val;step++;
+if(step===13){showResultado();}else{renderPergunta();}
+},300);
+}
+function showResultado(){
+document.getElementById('quiz-container').innerHTML='';
+document.getElementById('bar').style.width='100%';
+if(pilar<=8)status_final="realeza";
+else if(pilar<=16)status_final="feudo";
+else if(pilar<=24)status_final="colonia";
+else status_final="exilio";
+let key=`${territorio_final}-${status_final}`;
+let v=veredictos[key];
+document.getElementById('veredicto-texto').innerHTML=`
+<div class="veredicto">
+<span class="badge">VEREDICTO: ${territorio_final.toUpperCase()}</span>
+<h2>${v.t}</h2>
+<p>${v.d}</p>
+<p><b>Sua Lei quebrada:</b> ${v.l}</p>
+<p><b>Pergunta que não te deixa dormir:</b> ${v.p}</p>
+</div>`;
+let btns='<div class="two-btns">';
+btns+=`<button onclick="checkout('rito')">LIBERAR RITO CORTE/ESPADA R$134</button>`;
+if(status_final==="colonia"||status_final==="exilio"){
+btns+=`<button onclick="checkout('combo')">DESBLOQUEAR COMBO SOBERANIA R$197</button>`;
+}
+btns+='</div>';
+document.getElementById('botoes-checkout').innerHTML=btns;
+document.getElementById('resultado').classList.remove('hidden');
+if(WEBHOOK_MAKE!=="URL_WEBHOOK_MAKE_AQUI"){
+fetch(WEBHOOK_MAKE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...dados,territorio_final,status_final,soma_pilar:pilar})});
+}
+}
+function checkout(tipo){
+let msg=`Quero meu Mapa da Lei.%0AStatus: ${status_final.toUpperCase()} em ${territorio_final.toUpperCase()}%0ALibera meu ${tipo==='combo'?'COMBO R$197':'RITO R$134'}`;
+let url=tipo==='combo'?LINK_COMBO:LINK_RITO;
+window.open(url,'_blank');
+}
+</script>
+</body>
+</html>
